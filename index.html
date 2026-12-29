@@ -1522,6 +1522,18 @@ html[data-theme="dark"] .ver-copyright-bar {
   color: var(--text-secondary);
 }
 
+/* === SECTION: Map credit (2026-12-29) === Keep the map sources small and readable below the publisher notices, wrapping on narrow phone screens. */
+.ver-copyright-bar .map-credit {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border-main, #d8ccb4);
+  font-size: 12px;
+  line-height: 1.45;
+  color: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 /* [2026-10-25 JLC] Share / Copy Deep Link button in the top-right bar for small-group and study sharing. */
 .copy-link-btn {
   display: inline-flex;
@@ -2867,7 +2879,8 @@ html[data-theme="dark"] .read-whichbible{background:var(--bg-elevated);color:var
  <aside id="gcard" aria-label="Selected person details"></aside>
 </section>
 <!-- [2026-10-25 JLC] Publisher copyright and gratis permission notice bar (#translation-copyright) dynamically updated by #bible-version-select. -->
-<footer id="translation-copyright" class="ver-copyright-bar" role="contentinfo" aria-label="Bible translation copyright and gratis permissions"><details><summary><span id="ver-cp-active">📖 <b>KJV:</b> King James Version (KJV) — Public Domain · 4,082 verses embedded offline (100% of Gospels + all study passages).</span><span class="ver-cp-more">Publisher Copyright &amp; Gratis Notices ▾</span></summary><div class="ver-cp-all"><div><b>KJV:</b> King James Version (KJV, 1769 Oxford standard text) — Public Domain worldwide. Includes all 3,777 Gospel verses in T2.verses plus 305 Old &amp; New Testament study verses (4,082 verses total).</div><div><b>BSB:</b> The Holy Bible, Berean Standard Bible, BSB is produced in cooperation with Bible Hub, Discovery Bible, OpenBible.com, and the Berean Bible Translation Committee. This text of God’s Word has been dedicated to the public domain (CC0 1.0 Universal). Includes all 3,777 Gospel verses in BSB_GOSPELS plus 305 study verses (4,082 verses total).</div><div><b>LSB:</b> Scripture quotations marked (LSB) are taken from the Legacy Standard Bible® (LSB®), Copyright © 2021 by The Lockman Foundation. Used by permission. All rights reserved. Managed in partnership with Three Sixteen Publishing Inc., <a href="https://www.lsbible.org/" target="_blank" rel="noopener">www.LSBible.org</a> and 316publishing.com. (490 verses embedded offline, strictly within Lockman’s ≤ 1,000-verse gratis use policy.)</div><div class="map-credit"><b>Maps:</b> Coastlines, rivers, lakes and faint modern country borders made with Natural Earth (public domain). Terrain shading and the Kishon, Jabbok, Arnon, Yarmuk and Besor river lines made from Mapzen Terrain Tiles (AWS Open Data): SRTM and GMTED2010 data courtesy of the U.S. Geological Survey; ETOPO1 from NOAA National Centers for Environmental Information. These U.S. Government data are not subject to copyright in the United States. River end points from Wikidata (CC0).</div></div></details></footer>
+<!-- === SECTION: Map credit (2026-12-29) === The map sources credit is now created by renderCopyrightBar() in verse_library.js, because this footer is rewritten whenever the Bible translation changes. -->
+<footer id="translation-copyright" class="ver-copyright-bar" role="contentinfo" aria-label="Bible translation copyright and gratis permissions"><details><summary><span id="ver-cp-active">📖 <b>KJV:</b> King James Version (KJV) — Public Domain · 4,082 verses embedded offline (100% of Gospels + all study passages).</span><span class="ver-cp-more">Publisher Copyright &amp; Gratis Notices ▾</span></summary><div class="ver-cp-all"><div><b>KJV:</b> King James Version (KJV, 1769 Oxford standard text) — Public Domain worldwide. Includes all 3,777 Gospel verses in T2.verses plus 305 Old &amp; New Testament study verses (4,082 verses total).</div><div><b>BSB:</b> The Holy Bible, Berean Standard Bible, BSB is produced in cooperation with Bible Hub, Discovery Bible, OpenBible.com, and the Berean Bible Translation Committee. This text of God’s Word has been dedicated to the public domain (CC0 1.0 Universal). Includes all 3,777 Gospel verses in BSB_GOSPELS plus 305 study verses (4,082 verses total).</div><div><b>LSB:</b> Scripture quotations marked (LSB) are taken from the Legacy Standard Bible® (LSB®), Copyright © 2021 by The Lockman Foundation. Used by permission. All rights reserved. Managed in partnership with Three Sixteen Publishing Inc., <a href="https://www.lsbible.org/" target="_blank" rel="noopener">www.LSBible.org</a> and 316publishing.com. (490 verses embedded offline, strictly within Lockman’s ≤ 1,000-verse gratis use policy.)</div></div></details></footer>
 <!-- [2026-10-25 JLC] End of persistent <main id="main-content"> landmark wrapping all 16 application views. -->
 </main>
 <!-- === SECTION: Send Feedback modal (Nov 2, 2026): private feedback to Robert via Google Forms; Location is filled in by script; Website is a hidden honeypot === -->
@@ -3539,8 +3552,13 @@ window.FORGE_BIBLE=(function(){
     const cur=COPYRIGHT[activeVer]||COPYRIGHT.KJV;
     // === SECTION: [2026-11-01] LSB notice: www.LSBible.org as a clickable link (required by lsbible.org/permission-to-quote-the-lsb) ===
     const linkify=t=>t.replace("www.LSBible.org",'<a href="https://www.lsbible.org/" target="_blank" rel="noopener">www.LSBible.org</a>');
+    // === SECTION: Map credit (2026-12-29) ===
+    // This function rebuilds the whole footer when the page loads and whenever the reader changes translations.
+    // Include the map sources after the publisher notices every time, so the credit stays present in every translation mode.
+    // Keep it outside the short scrolling box of publisher notices, so the whole credit can be read on a phone.
+    const mapCredit="<div class=\"map-credit\"><b>Maps:</b> Coastlines, rivers, lakes and faint modern country borders made with Natural Earth (public domain). Terrain shading and the Kishon, Jabbok, Arnon, Yarmuk and Besor river lines made from Mapzen Terrain Tiles (AWS Open Data): SRTM and GMTED2010 data courtesy of the U.S. Geological Survey; ETOPO1 from NOAA National Centers for Environmental Information. These U.S. Government data are not subject to copyright in the United States. River end points from Wikidata (CC0).</div>";
     const allHtml=SUPPORTED.map(v=>`<div><b>${esc(v)}:</b> ${linkify(esc(COPYRIGHT[v].full))}</div>`).join("");
-    el.innerHTML=`<details><summary><span id="ver-cp-active">📖 <b>${esc(activeVer)}:</b> ${linkify(esc(cur.short))}</span><span class="ver-cp-more">Publisher Copyright &amp; Gratis Notices ▾</span></summary><div class="ver-cp-all">${allHtml}</div></details>`;
+    el.innerHTML=`<details><summary><span id="ver-cp-active">📖 <b>${esc(activeVer)}:</b> ${linkify(esc(cur.short))}</span><span class="ver-cp-more">Publisher Copyright &amp; Gratis Notices ▾</span></summary><div class="ver-cp-all">${allHtml}</div>${mapCredit}</details>`;
   }
 
   function refreshAll(){
